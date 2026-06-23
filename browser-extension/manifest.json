@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "求职岗位导入助手",
+  "version": "0.1.0",
+  "description": "读取当前 BOSS 直聘岗位页面内容，并发送到本地求职匹配助手。",
+  "permissions": ["activeTab", "scripting", "tabs", "storage", "windows"],
+  "host_permissions": [
+    "http://127.0.0.1:8000/*",
+    "http://127.0.0.1:8001/*",
+    "http://127.0.0.1:8002/*",
+    "http://127.0.0.1:8003/*",
+    "http://127.0.0.1:8004/*",
+    "http://127.0.0.1:8005/*",
+    "http://127.0.0.1:8006/*",
+    "http://127.0.0.1:8007/*",
+    "http://127.0.0.1:8008/*",
+    "http://127.0.0.1:8009/*",
+    "http://127.0.0.1:8010/*",
+    "https://www.zhipin.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://127.0.0.1:8000/*",
+        "http://127.0.0.1:8001/*",
+        "http://127.0.0.1:8002/*",
+        "http://127.0.0.1:8003/*",
+        "http://127.0.0.1:8004/*",
+        "http://127.0.0.1:8005/*",
+        "http://127.0.0.1:8006/*",
+        "http://127.0.0.1:8007/*",
+        "http://127.0.0.1:8008/*",
+        "http://127.0.0.1:8009/*",
+        "http://127.0.0.1:8010/*"
+      ],
+      "js": ["local-bridge.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "action": {
+    "default_title": "导入当前岗位",
+    "default_popup": "popup.html"
+  }
+}

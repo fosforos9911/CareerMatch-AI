@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        width: 320px;
+        margin: 0;
+        padding: 14px;
+        font-family: "Microsoft YaHei", "Segoe UI", Arial, sans-serif;
+        color: #17202a;
+      }
+      h1 { margin: 0 0 12px; font-size: 16px; }
+      label { display: block; margin-bottom: 10px; color: #657080; font-size: 12px; }
+      input {
+        width: 100%;
+        margin-top: 4px;
+        padding: 8px;
+        border: 1px solid #dfe4ea;
+        border-radius: 6px;
+      }
+      button {
+        width: 100%;
+        height: 36px;
+        margin-top: 8px;
+        border: 0;
+        border-radius: 6px;
+        background: #2563eb;
+        color: #fff;
+        cursor: pointer;
+      }
+      button.secondary {
+        background: #eef2ff;
+        color: #1e3a8a;
+        border: 1px solid #c7d2fe;
+      }
+      .progress {
+        margin-top: 10px;
+        padding: 10px;
+        border: 1px solid #dfe4ea;
+        border-radius: 6px;
+        background: #f8fafc;
+        font-size: 12px;
+        line-height: 1.5;
+        white-space: pre-wrap;
+      }
+      .hint {
+        margin-top: 8px;
+        color: #8a94a6;
+        font-size: 12px;
+        line-height: 1.4;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>BOSS 岗位采集</h1>
+    <label>岗位导入数量
+      <input id="batchLimit" type="number" min="1" max="50" value="10" />
+    </label>
+    <button id="collectVisibleBtn">采集当前页面可见岗位</button>
+    <button class="secondary" id="openLocalBtn">打开本地系统</button>
+    <div class="hint">会读取当前列表页可见岗位，并逐个打开详情页提取“职位描述 + 任职要求”。</div>
+    <div id="status" class="progress">等待开始</div>
+    <script src="popup.js"></script>
+  </body>
+</html>

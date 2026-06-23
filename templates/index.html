@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ app_name }}</title>
+    <link rel="stylesheet" href="/static/app.css?v={{ asset_version }}" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>AI 求职匹配助手</h1>
+        <p>导入岗位、分析匹配度、生成打招呼语，并持续跟踪投递进展。</p>
+      </div>
+      <div class="top-actions">
+        <div class="model-pill" id="modelStatus">模型状态检测中</div>
+      </div>
+    </header>
+    <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+    <main class="app-shell">
+      <nav class="top-tabs">
+        <button class="tab-btn active" data-tab="workspacePage">今日处理</button>
+        <button class="tab-btn" data-tab="resumePage">我的资料</button>
+        <button class="tab-btn" data-tab="historyPage">投递历史</button>
+      </nav>
+
+      <section id="resumePage" class="page">
+        <div class="page-grid single">
+          <section class="panel">
+            <div class="panel-head">
+              <h2>个人关键信息</h2>
+              <div class="toolbar">
+                <button class="secondary" id="resetProfileBtn">重新录入</button>
+                <button id="saveProfileBtn">保存资料</button>
+              </div>
+            </div>
+            <p class="empty">如果页面上出现乱码或问号，通常是旧数据编码损坏。点击“重新录入”后重新填写并保存即可。</p>
+            <div class="grid two">
+              <label>姓名或昵称<input id="name" placeholder="例如：张三" /></label>
+              <label>求职方向<input id="target_role" value="AI 应用开发" /></label>
+              <label>学历<input id="education" placeholder="例如：本科" /></label>
+              <label>专业<input id="major" placeholder="例如：软件工程" /></label>
+              <label>工作年限<input id="work_years" placeholder="例如：1-3 年" /></label>
+              <label>期望薪资<input id="expected_salary" placeholder="例如：15-25K" /></label>
+            </div>
+            <label>当前状态<input id="current_status" placeholder="例如：正在寻找 AI 应用开发岗位" /></label>
+            <label>能力摘要<textarea id="summary" rows="4" placeholder="写你的核心能力、项目亮点、求职定位"></textarea></label>
+
+            <div class="split">
+              <label>熟练技术<textarea id="strong_skills" rows="4" placeholder="Python、FastAPI、LLM API"></textarea></label>
+              <label>使用过或学习中的技术<textarea id="used_skills" rows="4" placeholder="RAG、Embedding、LangChain"></textarea></label>
+            </div>
+
+            <h3>项目经历</h3>
+            <div id="projects"></div>
+            <button class="secondary" id="addProjectBtn">添加项目</button>
+          </section>
+        </div>
+      </section>
+
+      <section id="workspacePage" class="page active">
+        <div class="stats-row">
+          <div class="stat-card"><span>待分析</span><strong id="activeJobCount">0</strong></div>
+          <div class="stat-card"><span>已分析</span><strong id="queueCount">0</strong></div>
+          <div class="stat-card"><span>已投递</span><strong id="historyCount">0</strong></div>
+        </div>
+
+        <div class="deal-desk">
+          <aside class="panel job-rail">
+            <div class="panel-head compact-head">
+              <h2>岗位队列</h2>
+              <button class="secondary" id="runLocalQueueBtn">快速筛选</button>
+            </div>
+            <div class="filter-row" id="jobFilters">
+              <button class="filter-btn active" data-filter="all">全部</button>
+              <button class="filter-btn" data-filter="recommended">推荐投递</button>
+              <button class="filter-btn" data-filter="watch">可以看看</button>
+            </div>
+            <div id="jobsList" class="list active-list"></div>
+          </aside>
+
+          <section class="panel workspace-main">
+            <div class="panel-head">
+              <h2>当前岗位</h2>
+              <div class="toolbar">
+                <button class="secondary" id="readLatestJobBtn">读取网页岗位</button>
+                <button class="secondary" id="continueAddBtn">继续添加岗位</button>
+                <button class="secondary" id="runQueueBtn">分析所有岗位</button>
+                <button class="danger" id="clearJobsBtn">清空所有岗位</button>
+              </div>
+            </div>
+
+            <div class="grid two">
+              <label>岗位名称<input id="job_title" placeholder="可选" /></label>
+              <label>公司名称<input id="company_name" placeholder="可选" /></label>
+            </div>
+            <label>岗位 JD<textarea id="job_raw" rows="18" placeholder="可通过插件导入，也可手动粘贴岗位描述"></textarea></label>
+            <div id="latestResult" class="empty">岗位读取后会进入待分析状态。点击岗位队列中的“分析”，或使用“分析所有岗位”。</div>
+          </section>
+
+          <aside class="panel action-panel">
+            <div id="decisionPanel">
+              <h2>行动面板</h2>
+              <p class="empty">选择一个岗位后，这里会显示建议、打招呼语和下一步动作。</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="historyPage" class="page">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>投递历史</h2>
+            <p class="empty">这里保存处理过的岗位，包括已投递、稍后看和不感兴趣，用于后续复盘和追踪。</p>
+          </div>
+          <div id="historyList" class="history-grid"></div>
+        </section>
+      </section>
+    </main>
+
+    <template id="projectTemplate">
+      <div class="project-item">
+        <div class="toolbar project-toolbar">
+          <strong>项目</strong>
+          <button type="button" class="danger remove-project">删除</button>
+        </div>
+        <label>项目名称<input class="project-name" placeholder="项目名称" /></label>
+        <div class="grid two">
+          <label>项目类型<input class="project-type" placeholder="例如：AI 应用 / 后端平台" /></label>
+          <label>技术栈<input class="project-tech" placeholder="Python、FastAPI、RAG" /></label>
+        </div>
+        <label>项目描述<textarea class="project-description" rows="3"></textarea></label>
+        <label>负责内容<textarea class="project-responsibilities" rows="3"></textarea></label>
+        <label>亮点成果<textarea class="project-highlights" rows="3"></textarea></label>
+      </div>
+    </template>
+
+    <script>
+      window.QIUZHI_TEXT = {
+        modelChecking: "模型状态检测中",
+        modelReady: "DeepSeek 已配置",
+        modelMissing: "未配置模型 Key",
+        noPendingJobs: "暂无待处理岗位。可以通过插件导入，或手动添加新的岗位。",
+        noQueue: "暂无待匹配岗位。",
+        noHistory: "暂无处理历史。已投递、稍后看和不感兴趣的岗位都会出现在这里。",
+        unnamedJob: "未命名岗位",
+        companyMissing: "公司未填写",
+        notMatched: "未匹配",
+        waitingAnalysis: "等待分析",
+        loadThenAnalyze: "已载入岗位，点击“分析”开始匹配。",
+        movedToHistory: "当前岗位已移入历史。可以继续处理下一个岗位。",
+        savedProfile: "简历关键信息已保存",
+        clearedProfile: "简历信息已清空，请重新录入后保存。",
+        confirmClearProfile: "确定清空当前简历信息并重新录入吗？岗位导入数据不会被清空。",
+        analyzing: "正在分析岗位，请稍候。",
+        queueRunning: "正在分析岗位队列。",
+        queueDonePrefix: "队列运行完成，本次分析 ",
+        queueDoneSuffix: " 个岗位。",
+        extensionHint: "请打开 BOSS 直聘搜索结果页或岗位详情页，再点击浏览器扩展中的“采集当前页面可见岗位”。采集结果会自动进入待处理和匹配队列。",
+        scoreUnit: " 分",
+        noScore: "无评分",
+        recommendation: "建议：",
+        strengths: "优势",
+        gaps: "差距",
+        risks: "风险",
+        greeting: "打招呼语",
+        none: "暂无",
+        applyMove: "已投递，移入历史",
+        openJob: "打开岗位",
+        appStatus: "投递状态",
+        followStatus: "跟进状态",
+        nextFollow: "下次跟进时间",
+        notes: "岗位备注 / 跟进记录",
+        finalGreeting: "最终打招呼语",
+        viewJd: "查看岗位 JD",
+        saveTracking: "保存追踪",
+        restorePending: "恢复待处理",
+        noJd: "暂无 JD",
+        applied: "已投递",
+        skipped: "已跳过",
+        notInterested: "不感兴趣",
+        rejected: "已拒绝",
+        communicating: "沟通中",
+        interviewing: "面试中",
+        offer: "Offer",
+        restored: "已恢复",
+        pendingFollow: "待跟进",
+        communicated: "已沟通",
+        interviewScheduled: "已约面试",
+        paused: "暂停",
+        completed: "已完成"
+      };
+    </script>
+    <script src="/static/app.js?v={{ asset_version }}" charset="utf-8"></script>
+  </body>
+</html>
